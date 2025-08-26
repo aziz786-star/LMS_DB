@@ -1,0 +1,93 @@
+
+CREATE DATABASE LibraryDB;
+USE LibraryDB;
+
+
+
+CREATE TABLE Authors (
+    AuthorID INT PRIMARY KEY AUTO_INCREMENT,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL
+);
+----------
+INSERT INTO Authors (FirstName, LastName) VALUES
+('George', 'Orwell'),
+('J.K.', 'Rowling'),
+('Mark', 'Twain');
+select * from Authors;
+
+CREATE TABLE Publishers (
+    PublisherID INT PRIMARY KEY AUTO_INCREMENT,
+    PublisherName VARCHAR(100) NOT NULL,
+    ContactEmail VARCHAR(100)
+);
+---------
+INSERT INTO Publishers (PublisherName, ContactEmail) VALUES
+('Penguin Books', 'contact@penguin.com'),
+('Bloomsbury', 'info@bloomsbury.com');
+   select * from Publishers ;
+
+
+CREATE TABLE Books (
+ BookID INT PRIMARY KEY AUTO_INCREMENT,     
+    Title VARCHAR(150) NOT NULL,     
+    AuthorID INT NOT NULL,     
+    PublisherID INT,     
+    PublishedYear INT,   -- YEAR ko INT me change kar diya
+    ISBN VARCHAR(20) UNIQUE,     
+    CopiesAvailable INT DEFAULT 0,     
+    FOREIGN KEY (AuthorID) REFERENCES Authors(AuthorID) ON DELETE CASCADE,     
+    FOREIGN KEY (PublisherID) REFERENCES Publishers(PublisherID) ON DELETE SET NULL 
+);
+-------
+INSERT INTO Books (Title, AuthorID, PublisherID, PublishedYear, ISBN, CopiesAvailable) VALUES
+('1984', 1, 1, 1949, '9780451524935', 5),
+('Harry Potter and the Sorcerer\'s Stone', 2, 2, 1997, '9780747532699', 3),
+('Adventures of Huckleberry Finn', 3, 1, 1884, '9780486280615', 4);
+select * from Books;
+
+
+CREATE TABLE Members (
+MemberID INT PRIMARY KEY AUTO_INCREMENT,     
+    FirstName VARCHAR(50) NOT NULL,     
+    LastName VARCHAR(50) NOT NULL,     
+    Email VARCHAR(100) UNIQUE,     
+    Phone VARCHAR(20),     
+    MembershipDate DATE DEFAULT CURRENT_DATE 
+);
+-------
+INSERT INTO Members (FirstName, LastName, Email, Phone) VALUES
+('Alice', 'Smith', 'alice@example.com', '123456789'),
+('Bob', 'Johnson', 'bob@example.com', '987654321');
+select * from Members;
+
+
+CREATE TABLE Loans (
+LoanID INT PRIMARY KEY AUTO_INCREMENT,     
+    BookID INT NOT NULL,     
+    MemberID INT NOT NULL,     
+    LoanDate DATE DEFAULT CURRENT_DATE,     
+    DueDate DATE NOT NULL,     
+    ReturnDate DATE,     
+    FOREIGN KEY (BookID) REFERENCES Books(BookID) ON DELETE CASCADE,     
+    FOREIGN KEY (MemberID) REFERENCES Members(MemberID) ON DELETE CASCADE 
+);
+-----------
+INSERT INTO Loans (BookID, MemberID, DueDate) VALUES
+(1, 1, '2025-08-20'),
+(2, 2, '2025-08-22');
+   select * from Loans;
+
+     
+SELECT 
+    Loans.LoanID,
+    Books.Title,
+    Members.FirstName,
+    Members.LastName,
+    Loans.DueDate
+FROM Loans
+JOIN Books ON Loans.BookID = Books.BookID
+JOIN Members ON Loans.MemberID = Members.MemberID
+WHERE Loans.ReturnDate IS NULL;
+
+
